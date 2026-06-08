@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خزانة الأناقة | متجر ملابس</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- المتغيرات الأساسية --- */
+        :root {
+            --primary-color: #e91e63; 
+            --secondary-color: #3f51b5;
+            --bg-color: #f5f5f5;
+            --text-color: #212121;
+            --white: #ffffff;
+            --gray-light: #eeeeee;
+            --gray-dark: #757575;
+            --card-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            --font-main: 'Tajawal', sans-serif;
+        }
+
+        /* --- نظام الوضوح العالي --- */
+        body.high-contrast {
+            --primary-color: #ffff00; 
+            --text-color: #000000;
+            --bg-color: #ffffff;
+            font-size: 1.3rem;
+        }
+        body.high-contrast * {
+            border: 2px solid #000 !important;
+            box-shadow: none !important;
+            font-weight: 900 !important;
+        }
+        body.high-contrast button {
+            padding: 15px 30px !important;
+            font-size: 1.5rem !important;
+            background-color: #000 !important;
+            color: #fff !important;
+        }
+
+        /* الأساسيات */
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.3s ease; }
+        body { font-family: var(--font-main); background-color: var(--bg-color); color: var(--text-color); line-height: 1.7; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* الهيدر */
+        header {
+            background: var(--white); padding: 20px 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 2.2rem; font-weight: 900; color: var(--text-color); cursor: pointer; }
+        .logo span { color: var(--primary-color); }
+        nav ul { display: flex; gap: 40px; }
+        nav a { font-weight: 700; font-size: 1.1rem; cursor: pointer; color: var(--text-color); }
+        nav a:hover { color: var(--primary-color); }
+        .header-icons { display: flex; gap: 25px; align-items: center; }
+        .icon-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; position: relative; }
+        .cart-count { 
+            position: absolute; top: -5px; right: -8px; 
+            background: var(--primary-color); color: var(--white); 
+            font-size: 0.7rem; width: 18px; height: 18px; 
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+        }
+
+        /* --- أزرار التكبير العائمة --- */
+        .zoom-controls {
+            position: fixed; bottom: 30px; left: 30px;
+            display: flex; flex-direction: column; gap: 10px;
+            z-index: 2000;
+        }
+        .zoom-btn {
+            width: 60px; height: 60px; border-radius: 50%;
+            border: none; background: #333; color: #fff;
+            font-size: 2rem; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex; justify-content: center; align-items: center;
+        }
+        .zoom-btn:hover { background: var(--primary-color); transform: scale(1.1); }
+
+        /* --- الصفحات --- */
+        .page-section { display: none; padding: 40px 60px; animation: fadeIn 0.5s; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* الرئيسية */
+        .hero {
+            background: linear-gradient(to left, rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover; height: 500px;
+            border-radius: 20px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            color: var(--white); margin-bottom: 50px;
+        }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 20px; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        
+        .btn-main {
+            padding: 12px 40px; background: var(--primary-color); color: var(--white);
+            border: none; border-radius: 30px; font-size: 1.2rem; font-weight: bold;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(233, 30, 99, 0.3); display: inline-block; margin-top: 20px;
+        }
+        .btn-main:hover { transform: scale(1.05); background: #c2185b; }
+
+        .categories-clothing { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 50px; }
+        .cat-card {
+            height: 250px; border-radius: 15px; overflow: hidden; position: relative; cursor: pointer;
+        }
+        .cat-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .cat-card:hover img { transform: scale(1.1); }
+        .cat-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;
+        }
+        .cat-overlay h3 { color: var(--white); font-size: 1.8rem; border: 2px solid var(--white); padding: 10px 30px; }
+
+        /* شبكة المنتجات */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .product-card {
+            background: var(--white); border-radius: 15px; overflow: hidden;
+            box-shadow: var(--card-shadow); position: relative; transition: 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        .clothing-img { height: 350px; width: 100%; object-fit: cover; }
+        
+        /* زر المفضلة */
+        .wishlist-btn {
+            position: absolute; top: 10px; left: 10px;
+            background: rgba(255,255,255,0.9); border-radius: 50%;
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.2rem; border: none;
+        }
+        .wishlist-btn.active { color: red; }
+
+        .clothing-info { padding: 20px; text-align: center; }
+        .clothing-cat { color: var(--gray-dark); font-size: 0.9rem; margin-bottom: 5px; }
+        .clothing-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; }
+        .clothing-price { color: var(--primary-color); font-size: 1.3rem; font-weight: 900; }
+        .add-btn {
+            width: 90%; padding: 10px; background: var(--text-color); color: var(--white);
+            border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;
+            opacity: 0; transition: 0.3s;
+        }
+        .product-card:hover .add-btn { opacity: 1; }
+
+        /* تفاصيل المنتج */
+        .detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+        .detail-img-box {
+            position: relative; overflow: hidden; border-radius: 20px; border: 1px solid var(--gray-light);
+            height: 500px; display: flex; justify-content: center; align-items: center;
+            background: #fff;
+        }
+        .detail-img-box img {
+            transition: transform 0.3s; max-height: 100%;
+        }
+        .detail-meta h2 { font-size: 2.5rem; margin-bottom: 15px; }
+        .fabric-tag { background: var(--gray-light); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; display: inline-block; margin-bottom: 20px; }
+        .sizes { display: flex; gap: 10px; margin: 20px 0; }
+        .size-box {
+            width: 45px; height: 45px; border: 1px solid var(--gray-dark);
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+        }
+        .size-box.active { background: var(--text-color); color: var(--white); border-color: var(--text-color); }
+        
+        /* أزرار تكبير الصورة في التفاصيل */
+        .img-zoom-controls {
+            display: flex; justify-content: center; gap: 15px; margin-top: 15px;
+        }
+        .zoom-img-btn {
+            padding: 8px 20px; background: var(--text-color); color: white; border: none;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+
+        /* السلة */
+        .cart-table { width: 100%; border-collapse: collapse; margin-top: 30px; background: var(--white); box-shadow: var(--card-shadow); }
+        .cart-table th, .cart-table td { padding: 20px; border-bottom: 1px solid var(--gray-light); text-align: center; }
+        
+        /* تسجيل الدخول */
+        .login-box { max-width: 450px; margin: 50px auto; background: var(--white); padding: 40px; border-radius: 20px; box-shadow: var(--card-shadow); text-align: center; }
+        .login-input { width: 100%; padding: 15px; margin-bottom: 15px; border: 1px solid var(--gray-light); border-radius: 10px; font-family: inherit; font-size: 1rem; }
+
+        /* التنبيهات */
+        .toast {
+            position: fixed; top: 30px; left: 50%; transform: translateX(-50%);
+            background: #333; color: #fff; padding: 15px 40px; border-radius: 30px;
+            opacity: 0; pointer-events: none; transition: 0.3s; z-index: 3000;
+        }
+        .toast.show { opacity: 1; top: 50px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="header-icons">
+            <button class="icon-btn" onclick="navigateTo('login')">👤</button>
+            <button class="icon-btn" onclick="navigateTo('cart')">
+                🛒
+                <span class="cart-count" id="cart-count">0</span>
+            </button>
+        </div>
+        <nav>
+            <ul>
+                <li><a onclick="navigateTo('home')">الرئيسية</a></li>
+                <li><a onclick="navigateTo('shop-men')">رجالي</a></li>
+                <li><a onclick="navigateTo('shop-women')">نسائي</a></li>
+                <li><a onclick="navigateTo('shop-kids')">أطفال</a></li>
+            </ul>
+        </nav>
+        <div class="logo" onclick="navigateTo('home')">خزانة<span>الأناقة</span></div>
+    </header>
+
+    <!-- المحتوى -->
+    <main id="app">
+        
+        <!-- 1. الرئيسية -->
+        <section id="home" class="page-section active">
+            <div class="hero">
+                <h1>اكتشفي أحدث صيحات الموضة العالمية</h1>
+                <p style="font-size: 1.4rem;">تشكيلة واسعة من الملابس الراقية بجودة عالية</p>
+                <button class="btn-main" onclick="navigateTo('shop')">تسوقي الآن</button>
+            </div>
+
+            <h2 style="font-size: 2rem; margin-bottom: 30px;">تسوقي حسب القسم</h2>
+            <div class="categories-clothing">
+                <!-- تم تغيير الروابط لفتح الصفحات الخاصة -->
+                <div class="cat-card" onclick="navigateTo('shop-women')">
+                    <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="نسائي">
+                    <div class="cat-overlay"><h3>نسائي</h3></div>
+                </div>
+                <div class="cat-card" onclick="navigateTo('shop-men')">
+                    <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="رجالي">
+                    <div class="cat-overlay"><h3>رجالي</h3></div>
+                </div>
+                <div class="cat-card" onclick="navigateTo('shop-kids')">
+                    <img src="https://images.unsplash.com/photo-1503919545889-aef636e10ad4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="أطفال">
+                    <div class="cat-overlay"><h3>أطفال</h3></div>
+                </div>
+                <div class="cat-card" onclick="navigateTo('shop')">
+                    <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="تخفيضات">
+                    <div class="cat-overlay" style="background: rgba(233, 30, 99, 0.7);"><h3>كل المنتجات</h3></div>
+                </div>
+            </div>
+
+            <h2 style="font-size: 2rem; margin-bottom: 30px;">وصل حديثاً</h2>
+            <div class="products-grid" id="featured-products"></div>
+        </section>
+
+        <!-- 2. صفحة كل المنتجات -->
+        <section id="shop" class="page-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2 style="font-size: 2rem;">كل الملابس</h2>
+            </div>
+            <div class="products-grid" id="all-products"></div>
+        </section>
+
+        <!-- 3. صفحة الملابس الرجالية (جديدة) -->
+        <section id="shop-men" class="page-section">
+            <h2 style="font-size: 2rem; margin-bottom: 30px; border-bottom: 2px solid var(--primary-color); display:inline-block; padding-bottom:10px;">ملابس رجالية</h2>
+            <div class="products-grid" id="men-products"></div>
+        </section>
+
+        <!-- 4. صفحة الملابس النسائية (جديدة) -->
+        <section id="shop-women" class="page-section">
+            <h2 style="font-size: 2rem; margin-bottom: 30px; border-bottom: 2px solid var(--primary-color); display:inline-block; padding-bottom:10px;">ملابس نسائية</h2>
+            <div class="products-grid" id="women-products"></div>
+        </section>
+
+        <!-- 5. صفحة ملابس الأطفال (جديدة) -->
+        <section id="shop-kids" class="page-section">
+            <h2 style="font-size: 2rem; margin-bottom: 30px; border-bottom: 2px solid var(--primary-color); display:inline-block; padding-bottom:10px;">ملابس أطفال</h2>
+            <div class="products-grid" id="kids-products"></div>
+        </section>
+
+        <!-- 6. تفاصيل المنتج -->
+        <section id="product-detail" class="page-section">
+            <button onclick="navigateTo('shop')" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">← عودة للمتجر</button>
+            <div class="detail-layout" style="margin-top: 20px;">
+                <div>
+                    <div class="detail-img-box">
+                        <img id="detail-img" src="" alt="Product">
+                    </div>
+                    <!-- أزرار تكبير الصورة -->
+                    <div class="img-zoom-controls">
+                        <button class="zoom-img-btn" onclick="zoomImg(0.2)">+ تكبير الصورة</button>
+                        <button class="zoom-img-btn" onclick="zoomImg(-0.2)">- تصغير الصورة</button>
+                    </div>
+                </div>
+                <div class="detail-meta">
+                    <span class="fabric-tag" id="detail-cat">ملابس</span>
+                    <h2 id="detail-title">اسم المنتج</h2>
+                    <p id="detail-desc" style="color: #666; margin-bottom: 20px; font-size: 1.1rem;">تصميم عصري يناسب جميع المناسبات، مصنوع من أجود الخامات لراحتك التامة.</p>
+                    
+                    <!-- السعر بالدينار الأردني -->
+                    <div style="font-size: 2rem; color: var(--primary-color); font-weight: bold; margin-bottom: 30px;" id="detail-price">0 د.أ</div>
+
+                    <h4>اختر المقاس:</h4>
+                    <div class="sizes">
+                        <div class="size-box" onclick="selectSize(this)">S</div>
+                        <div class="size-box active" onclick="selectSize(this)">M</div>
+                        <div class="size-box" onclick="selectSize(this)">L</div>
+                        <div class="size-box" onclick="selectSize(this)">XL</div>
+                        <div class="size-box" onclick="selectSize(this)">XXL</div>
+                    </div>
+
+                    <h4>الكمية:</h4>
+                    <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+                        <button onclick="changeQty(-1)" style="padding: 5px 15px; font-size: 1.5rem;">-</button>
+                        <span id="detail-qty" style="font-size: 1.5rem;">1</span>
+                        <button onclick="changeQty(1)" style="padding: 5px 15px; font-size: 1.5rem;">+</button>
+                    </div>
+
+                    <button class="btn-main" style="width: 100%;" onclick="addToCartFromDetail()">أضف إلى السلة</button>
+                    
+                    <!-- ميزات إضافية -->
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button onclick="showToast('تمت الإضافة للمفضلة ❤️')" style="flex:1; padding:10px; border:1px solid #ccc; background:white; cursor:pointer;">❤️ المفضلة</button>
+                        <button onclick="showToast('جاري فتح دليل المقاسات...')" style="flex:1; padding:10px; border:1px solid #ccc; background:white; cursor:pointer;">📏 دليل المقاسات</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. السلة -->
+        <section id="cart" class="page-section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 30px;">سلة مشتريات الملابس</h2>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>الصورة</th>
+                        <th>المنتج</th>
+                        <th>المقاس</th>
+                        <th>السعر</th>
+                        <th>الحذف</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-body"></tbody>
+            </table>
+            <div style="text-align: left; margin-top: 30px; font-size: 1.5rem;">
+                المجموع: <span id="cart-total" style="color: var(--primary-color); font-weight: bold;">0 د.أ</span>
+                <br><br>
+                <button class="btn-main" onclick="showToast('تم تحويلك لصفحة الدفع')">إتمام الطلب</button>
+            </div>
+        </section>
+
+        <!-- 8. تسجيل الدخول -->
+        <section id="login" class="page-section">
+            <div class="login-box">
+                <h2 style="margin-bottom: 30px;">تسجيل دخول العملاء</h2>
+                <input type="email" class="login-input" placeholder="البريد الإلكتروني">
+                <input type="password" class="login-input" placeholder="كلمة المرور">
+                <button class="btn-main" style="width: 100%;" onclick="handleLogin()">دخول</button>
+                <p style="margin-top: 20px;">جديد معنا؟ <a href="#" style="color: var(--primary-color);">أنشئ حساب</a></p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- أزرار التكبير والتصغير للموقع بالكامل -->
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomSite(0.1)" title="تكبير الموقع">+</button>
+        <button class="zoom-btn" onclick="zoomSite(-0.1)" title="تصغير الموقع">-</button>
+    </div>
+
+    <div id="toast" class="toast">تمت الإضافة</div>
+
+    <script>
+        // --- بيانات الملابس (صور حقيقية وأسعار بالدينار الأردني) ---
+        const clothingItems = [
+            { id: 1, name: "فستان سهرة أسود", price: 35.00, cat: "نسائي", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
+            { id: 2, name: "قميص كاجوال أزرق", price: 18.00, cat: "رجالي", img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
+            { id: 3, name: "بنطلون جينز رياضي", price: 22.00, cat: "رجالي", img: "https://images.unsplash.com/photo-1542272454315-4c01d7abdf4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
+            { id: 4, name: "جاكيت صوفي", price: 28.00, cat: "نسائي", img: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
+            { id: 5, name: "طقم أطفال ملون", price: 12.00, cat: "أطفال", img: "https://images.unsplash.com/photo-1519238808174-ebd0be6c601d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
+            { id: 6, name: "بلوزة صيفية مزهر", price: 15.00, cat: "نسائي", img: "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
+            { id: 7, name: "روب منزلي قطن", price: 10.00, cat: "أطفال", img: "https://images.unsplash.com/photo-1620799140408-ed5341cd2431?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
+            { id: 8, name: "سترة كلاسيك", price: 25.00, cat: "رجالي", img: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" }
+        ];
+
+        let cart = [];
+        let currentItem = null;
+        let currentQty = 1;
+        let currentImgZoom = 1;
+        let siteZoomLevel = 1;
+
+        // --- التهيئة ---
+        window.onload = () => {
+            // عرض جميع المنتجات في صفحة "الكل"
+            renderProducts(clothingItems, 'all-products');
+            
+            // عرض المنتجات المميزة في الرئيسية
+            renderProducts(clothingItems.slice(0, 4), 'featured-products');
+
+            // عرض المنتجات في الصفحات الخاصة (فلترة حسب القسم)
+            const menItems = clothingItems.filter(i => i.cat === 'رجالي');
+            renderProducts(menItems, 'men-products');
+
+            const womenItems = clothingItems.filter(i => i.cat === 'نسائي');
+            renderProducts(womenItems, 'women-products');
+
+            const kidsItems = clothingItems.filter(i => i.cat === 'أطفال');
+            renderProducts(kidsItems, 'kids-products');
+        };
+
+        // --- التنقل ---
+        function navigateTo(id) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // --- العرض ---
+        function renderProducts(list, id) {
+            const container = document.getElementById(id);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            list.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'product-card';
+                el.innerHTML = `
+                    <button class="wishlist-btn" onclick="toggleWishlist(this)">❤️</button>
+                    <img src="${item.img}" class="clothing-img" onclick="openDetail(${item.id})">
+                    <div class="clothing-info">
+                        <div class="clothing-cat">${item.cat}</div>
+                        <div class="clothing-title">${item.name}</div>
+                        <div class="clothing-price">${item.price.toFixed(2)} د.أ</div>
+                        <button class="add-btn" onclick="addToCart(${item.id})">أضف للسلة</button>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // --- تفاصيل المنتج ---
+        function openDetail(id) {
+            currentItem = clothingItems.find(i => i.id === id);
+            currentQty = 1;
+            currentImgZoom = 1; // إعادة تعيين تكبير الصورة
+            document.getElementById('detail-img').src = currentItem.img;
+            document.getElementById('detail-img').style.transform = `scale(1)`; // إعادة تعيين الستايل
+            document.getElementById('detail-cat').innerText = currentItem.cat;
+            document.getElementById('detail-title').innerText = currentItem.name;
+            document.getElementById('detail-price').innerText = currentItem.price.toFixed(2) + ' د.أ';
+            document.getElementById('detail-qty').innerText = currentQty;
+            navigateTo('product-detail');
+        }
+
+        // --- وظيفة تكبير الصورة في التفاصيل ---
+        function zoomImg(amount) {
+            currentImgZoom += amount;
+            if(currentImgZoom < 1) currentImgZoom = 1;
+            if(currentImgZoom > 3) currentImgZoom = 3;
+            document.getElementById('detail-img').style.transform = `scale(${currentImgZoom})`;
+        }
+
+        function changeQty(n) {
+            if (currentQty + n > 0) {
+                currentQty += n;
+                document.getElementById('detail-qty').innerText = currentQty;
+            }
+        }
+
+        function selectSize(el) {
+            document.querySelectorAll('.size-box').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- السلة ---
+        function addToCart(id) {
+            const item = clothingItems.find(i => i.id === id);
+            cart.push({ ...item, size: 'M', qty: 1 });
+            updateCart();
+            showToast('تمت إضافة القطعة للسلة');
+        }
+
+        function addToCartFromDetail() {
+            const size = document.querySelector('.size-box.active').innerText;
+            cart.push({ ...currentItem, size: size, qty: currentQty });
+            updateCart();
+            showToast('تمت إضافة القطعة للسلة');
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const tbody = document.getElementById('cart-body');
+            tbody.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><img src="${item.img}" width="50" style="border-radius:5px;"></td>
+                        <td>${item.name}</td>
+                        <td>${item.size}</td>
+                        <td>${item.price.toFixed(2)} د.أ</td>
+                        <td><button onclick="removeFromCart(${index})" style="color:red; border:none; background:none; cursor:pointer;">X</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('cart-total').innerText = total.toFixed(2) + ' د.أ';
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // --- أدوات التكبير للموقع بالكامل ---
+        function zoomSite(amount) {
+            siteZoomLevel += amount;
+            if(siteZoomLevel < 0.8) siteZoomLevel = 0.8;
+            if(siteZoomLevel > 1.5) siteZoomLevel = 1.5;
+            // تطبيق التكبير على الـ body
+            document.body.style.zoom = siteZoomLevel;
+            // أو استخدم transform: scale() إذا كنت تفضل
+            // document.body.style.transform = `scale(${siteZoomLevel})`;
+        }
+
+        function toggleWishlist(btn) {
+            btn.classList.toggle('active');
+            if(btn.classList.contains('active')) {
+                showToast('تمت الإضافة للمفضلة ❤️');
+            } else {
+                showToast('تم الحذف من المفضلة');
+            }
+        }
+
+        function toggleContrast() {
+            document.body.classList.toggle('high-contrast');
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+        function handleLogin() {
+            showToast('مرحباً بك في خزانة الأناقة!');
+            setTimeout(() => navigateTo('home'), 1000);
+        }
+    </script>
+</body>
+</html>
